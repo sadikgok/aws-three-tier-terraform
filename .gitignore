@@ -1,0 +1,13 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+.env
+*.pem
+*.tf.json.backup
+providers.tf.txt
+
+!/global-bundle.pem
