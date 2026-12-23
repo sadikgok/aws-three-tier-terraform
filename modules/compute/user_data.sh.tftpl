@@ -1,0 +1,55 @@
+#!/bin/bash
+# Runs once, as root, on first boot. Log: /var/log/cloud-init-output.log
+set -euo pipefail
+
+APP_DIR=/opt/three-tier-app
+
+# IAM and endpoint DNS can take a moment to become usable on a new server.
+for attempt in $(seq 1 30); do
+  if aws s3 cp --recursive --only-show-errors --region "${aws_region}" "${release_s3_uri}/" "$APP_DIR/"; then
+    break
+  fi
+  if [ "$attempt" -eq 30 ]; then
+    echo "Could not download the release from S3" >&2
+    exit 1
+  fi
+  sleep 10
+done
+
+useradd --system --home-dir "$APP_DIR" --shell /sbin/nologin three-tier-app
+
+# There is no internet route: every package comes from the uploaded wheels.
+python3 -m venv "$APP_DIR/venv"
+"$APP_DIR/venv/bin/pip" install --no-index --find-links "$APP_DIR/packages" -r "$APP_DIR/requirements.txt"
+
+cat > /etc/three-tier-app.env <<'ENV'
+DB_HOST=${db_host}
+DB_NAME=${db_name}
+DB_USER=${db_username}
+AWS_REGION=${aws_region}
+RDS_CA_BUNDLE=/opt/three-tier-app/global-bundle.pem
+ENV
+
+cat > /etc/systemd/system/three-tier-app.service <<'UNIT'
+[Unit]
+Description=Three-tier FastAPI application
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=three-tier-app
+WorkingDirectory=/opt/three-tier-app
+EnvironmentFile=/etc/three-tier-app.env
+ExecStart=/opt/three-tier-app/venv/bin/uvicorn app:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now three-tier-app

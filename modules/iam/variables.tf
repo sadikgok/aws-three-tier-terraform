@@ -14,7 +14,12 @@ variable "db_resource_id" {
   type        = string
 }
 
-variable "master_secret_arn" {
-  description = "RDS master secret ARN"
+variable "aws_region" {
+  description = "AWS region"
+  type        = string
+}
+
+variable "db_username" {
+  description = "MySQL user the application logs in as"
   type        = string
 }

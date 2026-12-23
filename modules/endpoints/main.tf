@@ -1,10 +1,7 @@
+# Session Manager needs only these two. Add "logs" when the CloudWatch agent is
+# installed. Secrets Manager is not needed: the app never reads a secret.
 locals {
-  interface_services = {
-    ssm            = "ssm"
-    ssmmessages    = "ssmmessages"
-    logs           = "logs"
-    secretsmanager = "secretsmanager"
-  }
+  interface_services = toset(["ssm", "ssmmessages"])
 }
 
 # Interface VPC Endpoints

@@ -7,4 +7,12 @@ terraform {
       version = "~> 6.0"
     }
   }
+
+  # The bucket name comes from backend.hcl (see bootstrap/).
+  backend "s3" {
+    key          = "three-tier/terraform.tfstate"
+    region       = "eu-north-1"
+    encrypt      = true
+    use_lockfile = true
+  }
 }

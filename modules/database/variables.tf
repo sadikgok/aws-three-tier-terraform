@@ -17,3 +17,8 @@ variable "engine_version" {
   description = "MySQL engine version"
   type        = string
 }
+variable "multi_az" {
+  description = "Create a synchronous standby in a second Availability Zone"
+  type        = bool
+  default     = false
+}
