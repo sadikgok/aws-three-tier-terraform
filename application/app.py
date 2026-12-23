@@ -1,4 +1,4 @@
-﻿
+import logging
 import os
 import subprocess
 import ssl
@@ -7,10 +7,12 @@ from datetime import datetime, timezone
 import pymysql
 from fastapi import FastAPI, HTTPException
 
+logger = logging.getLogger("uvicorn.error")
+
 app = FastAPI(
     title="Three Tier AWS Application",
     description="AWS Cloud and DevOps portfolio project",
-    version="1.1.0"
+    version="2.0.0"
 )
 
 DB_HOST = os.environ["DB_HOST"]
@@ -40,19 +42,6 @@ def generate_iam_token():
     return result.stdout.strip()
 
 
-class RDSClearPasswordPlugin:
-    def __init__(self, connection):
-        self.password = connection.password
-
-    def authenticate(self, packet):
-        password = self.password
-
-        if isinstance(password, str):
-            password = password.encode("utf-8")
-
-        return password + b"\0"
-
-
 @app.get("/")
 def root():
     return {
@@ -76,6 +65,8 @@ def db_health():
         token = generate_iam_token()
         tls_context = ssl.create_default_context(cafile=RDS_CA_BUNDLE)
 
+        # RDS asks for the token through mysql_clear_password, which PyMySQL
+        # supports natively. TLS keeps the token encrypted on the wire.
         connection = pymysql.connect(
             host=DB_HOST,
             port=DB_PORT,
@@ -85,10 +76,7 @@ def db_health():
             ssl=tls_context,
             connect_timeout=5,
             read_timeout=5,
-            write_timeout=5,
-            auth_plugin_map={
-                "mysql_clear_password": RDSClearPasswordPlugin
-            }
+            write_timeout=5
         )
 
         try:
@@ -110,6 +98,8 @@ def db_health():
             connection.close()
 
     except Exception:
+        # Details go to the service log, never to the client.
+        logger.exception("Database health check failed")
         raise HTTPException(
             status_code=503,
             detail="Database connection failed"

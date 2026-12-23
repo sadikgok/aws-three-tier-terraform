@@ -2,37 +2,37 @@
 locals {
   subnets = {
     public_1a = {
-      cidr = "10.30.1.0/24"
+      cidr = cidrsubnet(var.vpc_cidr, 8, 1)
       az   = var.availability_zones[0]
       tier = "public"
     }
 
     public_1b = {
-      cidr = "10.30.2.0/24"
+      cidr = cidrsubnet(var.vpc_cidr, 8, 2)
       az   = var.availability_zones[1]
       tier = "public"
     }
 
     app_1a = {
-      cidr = "10.30.11.0/24"
+      cidr = cidrsubnet(var.vpc_cidr, 8, 11)
       az   = var.availability_zones[0]
       tier = "app"
     }
 
     app_1b = {
-      cidr = "10.30.12.0/24"
+      cidr = cidrsubnet(var.vpc_cidr, 8, 12)
       az   = var.availability_zones[1]
       tier = "app"
     }
 
     db_1a = {
-      cidr = "10.30.21.0/24"
+      cidr = cidrsubnet(var.vpc_cidr, 8, 21)
       az   = var.availability_zones[0]
       tier = "database"
     }
 
     db_1b = {
-      cidr = "10.30.22.0/24"
+      cidr = cidrsubnet(var.vpc_cidr, 8, 22)
       az   = var.availability_zones[1]
       tier = "database"
     }

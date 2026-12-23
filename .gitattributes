@@ -1,0 +1,6 @@
+*.sh text eol=lf
+*.tftpl text eol=lf
+*.pem text eol=lf
+*.py text eol=lf
+*.tf text eol=lf
+*.whl binary

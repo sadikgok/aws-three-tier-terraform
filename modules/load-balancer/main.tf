@@ -13,8 +13,7 @@ resource "aws_lb" "main" {
   enable_deletion_protection = false
 
   tags = {
-    Name        = "${var.project_name}-alb"
-    Environment = "dev"
+    Name = "${var.project_name}-alb"
   }
 }
 

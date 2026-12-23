@@ -27,3 +27,21 @@ variable "environment" {
   type        = string
   default     = "dev"
 }
+
+variable "db_engine_version" {
+  description = "MySQL version. Major.minor only, so RDS picks the patch release"
+  type        = string
+  default     = "8.4"
+}
+
+variable "db_multi_az" {
+  description = "Run RDS with a standby in a second AZ (roughly doubles the RDS cost)"
+  type        = bool
+  default     = false
+}
+
+variable "db_app_username" {
+  description = "MySQL user the application logs in as with an IAM token"
+  type        = string
+  default     = "appuser"
+}

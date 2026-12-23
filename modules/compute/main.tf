@@ -1,20 +1,23 @@
-
-# Get the latest Amazon Linux 2023 AMI
-
-data "aws_ssm_parameter" "amazon_linux" {
-  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
-}
-
-# EC2 Application Server
-
+# Application server. It installs itself from S3 on first boot (user_data).
 resource "aws_instance" "app" {
-  ami                    = data.aws_ssm_parameter.amazon_linux.value
+  ami                    = var.ami_id
   instance_type          = var.instance_type
   subnet_id              = var.subnet_id
   vpc_security_group_ids = [var.security_group_id]
   iam_instance_profile   = var.instance_profile_name
 
   associate_public_ip_address = false
+
+  user_data = templatefile("${path.module}/user_data.sh.tftpl", {
+    release_s3_uri = var.release_s3_uri
+    aws_region     = var.aws_region
+    db_host        = var.db_host
+    db_name        = var.db_name
+    db_username    = var.db_username
+  })
+
+  # A new release or setting builds a new server instead of patching this one.
+  user_data_replace_on_change = true
 
   metadata_options {
     http_endpoint = "enabled"
@@ -29,8 +32,12 @@ resource "aws_instance" "app" {
   }
 
   tags = {
-    Name        = "${var.project_name}-app-server"
-    Environment = "dev"
-    Tier        = "application"
+    Name = "${var.project_name}-app-server"
+    Tier = "application"
+  }
+
+  lifecycle {
+    # A newly published AMI must not replace the server during an unrelated apply.
+    ignore_changes = [ami]
   }
 }

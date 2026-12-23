@@ -16,6 +16,10 @@ resource "aws_db_instance" "main" {
 
   engine         = "mysql"
   engine_version = var.engine_version
+
+  # Refuse paid Extended Support instead of being enrolled automatically.
+  engine_lifecycle_support = "open-source-rds-extended-support-disabled"
+
   instance_class = "db.t4g.micro"
 
   allocated_storage = 20
@@ -32,7 +36,7 @@ resource "aws_db_instance" "main" {
   vpc_security_group_ids = [var.security_group_id]
 
   publicly_accessible = false
-  multi_az            = false
+  multi_az            = var.multi_az
 
   storage_encrypted = true
 
@@ -50,8 +54,7 @@ resource "aws_db_instance" "main" {
   skip_final_snapshot = true
 
   tags = {
-    Name        = "${var.project_name}-mysql"
-    Environment = "dev"
-    Tier        = "database"
+    Name = "${var.project_name}-mysql"
+    Tier = "database"
   }
 }

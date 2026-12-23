@@ -11,3 +11,7 @@ crash.log
 providers.tf.txt
 
 !/global-bundle.pem
+
+backend.hcl
+__pycache__/
+venv/
