@@ -101,8 +101,6 @@ Open `/health` and `/db-health` under that address. `/health` checks only the ap
 
 ## Proof
 
-## Proof
-
 ![Health check](docs/images/health.png)
 ![Database login with IAM](docs/images/db-health.png)
 
